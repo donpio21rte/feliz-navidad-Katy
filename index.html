@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090f29">
+<meta name="description" content="Una felicitación navideña hecha para todos los culés.">
+<title>Navidad Blaugrana · Feliz Navidad</title>
+<link rel="icon" href="crest.jpg">
+<style>
+:root{--navy:#080e25;--blue:#122d73;--wine:#890d39;--gold:#ffd77a;--cream:#fff4d7;--muted:#c6c5d8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--navy);color:white;font-family:Arial,Helvetica,sans-serif;line-height:1.5;overflow-x:hidden}button,a{font:inherit}a{color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.topline{height:5px;background:linear-gradient(90deg,#214a9f 0 30%,#a30d40 30% 68%,#e9b951 68%)}
+.wrap{width:min(1190px,calc(100% - 64px));margin:auto}
+header{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:28px 0 12px;gap:16px}
+.brand{display:flex;align-items:center;gap:13px;color:var(--cream);letter-spacing:.12em;font-weight:700;font-size:14px;text-transform:uppercase}
+.crest{width:54px;height:54px;padding:6px;background:#fff;border:1px solid var(--gold);border-radius:12px;object-fit:contain;box-shadow:0 0 26px #ffd77a38}
+.date{color:#dacb9e;font-size:13px;letter-spacing:.14em;text-align:right;text-transform:uppercase}
+.hero{position:relative;min-height:780px;background:radial-gradient(ellipse at 79% 30%,#8e133f9c 0%,transparent 52%),radial-gradient(ellipse at 5% 70%,#142d6a 0%,transparent 60%),#080e25;isolation:isolate;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.27;background:repeating-linear-gradient(116deg,transparent 0 120px,#c2224b35 120px 121px,transparent 121px 220px);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:48px;padding:64px 0 80px}
+.greeting{position:relative;z-index:2;padding:26px 0}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:13px;letter-spacing:.2em;font-weight:700;text-transform:uppercase}
+.eyebrow:before{content:"";height:1px;width:34px;background:var(--gold)}
+h1{font:normal clamp(72px,9vw,142px)/.81 Georgia,serif;letter-spacing:-.075em;margin:32px 0 34px;color:var(--cream)}
+h1 em{display:block;color:var(--gold);font-weight:400;letter-spacing:-.08em;text-shadow:0 0 35px #ffc96628}
+.message{max-width:466px;font-size:clamp(17px,1.8vw,21px);color:#e1dce6;line-height:1.7;margin:0 0 26px}
+.motto{font-weight:800;color:var(--cream);font-size:16px;letter-spacing:.12em;margin:0 0 34px;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:55px;border:0;border-radius:8px;padding:13px 23px;background:linear-gradient(115deg,#ffe4a4,#ddac52);color:#3a2022;font-weight:800;cursor:pointer;box-shadow:0 12px 35px #0004;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px #dca54a45}.btn svg{width:21px;height:21px}
+.photo-wrap{position:relative;z-index:1;padding:22px 10px 28px 12px}
+.frame{position:relative;aspect-ratio:1/1.08;padding:8px;border:1px solid #ffd77a9c;border-radius:200px 200px 20px 20px;box-shadow:0 30px 70px #0008;transform:rotate(2deg);background:linear-gradient(160deg,#cf9f50,#3c234e 40%,#e4b75a 100%)}
+.frame img{width:100%;height:100%;object-fit:cover;border-radius:192px 192px 13px 13px;display:block}
+.frame:after{content:"";position:absolute;inset:8px;background:linear-gradient(transparent 66%,#080c23d9);border-radius:inherit;pointer-events:none}
+.photo-caption{position:absolute;bottom:27px;left:35px;right:25px;color:white;z-index:1;font-size:13px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;transform:rotate(-2deg)}
+.ornament{position:absolute;border-radius:50%;pointer-events:none;z-index:2;box-shadow:inset -12px -17px 24px #0005,0 9px 20px #0005}
+.ornament:before{content:"";width:20%;height:10%;background:#dab76d;border-radius:2px;position:absolute;top:-7%;left:40%}
+.ornament:after{content:"";width:1px;height:65px;background:#e6c4719e;position:absolute;left:50%;bottom:107%}
+.o1{width:91px;height:91px;right:-18px;top:98px;background:radial-gradient(circle at 33% 25%,#ffb0a9,#b51642 46%,#65132d)}
+.o2{width:65px;height:65px;left:-13px;bottom:10px;background:radial-gradient(circle at 30% 25%,#fff6b0,#cfa542 50%,#865d20)}
+.spark{position:absolute;color:var(--gold);font-size:64px;line-height:1;filter:drop-shadow(0 0 10px #f5ce7f60);pointer-events:none;z-index:2}
+.s1{right:0;top:0}.s2{left:0;top:52px;font-size:35px}.s3{right:0;bottom:8px;font-size:38px}
+.lights{display:flex;position:absolute;top:0;left:0;right:0;justify-content:space-around;pointer-events:none;z-index:1}
+.lights i{width:6px;height:9px;border-radius:50%;background:#ffcb65;box-shadow:0 0 14px 5px #ffcb6560;animation:glow 3s infinite alternate;transform:translateY(var(--drop))}
+.lights i:nth-child(3n){background:#d73061;box-shadow:0 0 15px 5px #d7306170}.lights i:nth-child(3n+1){background:#659bfc;box-shadow:0 0 14px 5px #659bfc60}
+@keyframes glow{50%{opacity:.45}}
+.snow{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}.flake{position:absolute;top:-15px;left:var(--x);width:var(--sz);height:var(--sz);border-radius:50%;background:#fff;box-shadow:0 0 5px #fff7;opacity:var(--op);animation:fall var(--dur) var(--delay) linear infinite}
+@keyframes fall{to{transform:translate(var(--drift),108vh)}}
+.memory{position:relative;border-top:1px solid #d6b16943;padding:72px 0 80px;background:linear-gradient(125deg,#0c142e,#18132c)}
+.memory .heading{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:28px}
+h2{font:400 clamp(36px,5vw,64px)/1.05 Georgia,serif;letter-spacing:-.04em;color:var(--cream);margin:12px 0}
+.heading p{color:var(--muted);max-width:395px;margin:0 0 4px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{position:relative;min-height:330px;overflow:hidden;border-radius:14px;border:1px solid #b58b534f;background:#162348}
+.card img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 35%;transition:transform .6s}
+.card:hover img{transform:scale(1.04)}
+.card:after{position:absolute;content:"";inset:0;background:linear-gradient(transparent 45%,#080c24e8)}
+.card-content{position:absolute;z-index:2;bottom:18px;left:22px;right:18px}.card-content h3{margin:0;font-size:22px}.card-content span{color:var(--gold);font-size:13px;letter-spacing:.13em;text-transform:uppercase}
+.footer{background:#070c1e;padding:30px 0;text-align:center;color:var(--muted);font-size:13px}
+.footer strong{color:var(--gold);font-size:16px;letter-spacing:.08em}.credits{margin-top:12px;font-size:12px}.credits a{color:#b9beda;text-underline-offset:3px}
+dialog{max-width:min(480px,calc(100% - 38px));padding:33px;border-radius:18px;color:var(--cream);border:1px solid #ffd77a;background:radial-gradient(at 85% 15%,#50203e,#101d44);text-align:center;box-shadow:0 26px 90px #000a}
+dialog::backdrop{background:#030617c7;backdrop-filter:blur(5px)}dialog .crest{width:78px;height:78px}dialog h2{margin:20px 0 15px}dialog p{font-size:17px;color:#e8e1ed;line-height:1.65}dialog .btn{margin-top:16px}.close{position:absolute;right:12px;top:9px;background:transparent;border:0;color:white;font-size:27px;cursor:pointer}
+@media(max-width:800px){.wrap{width:calc(100% - 40px)}header{padding-top:20px}.hero{min-height:auto}.hero-grid{grid-template-columns:1fr;gap:8px;padding:30px 0 53px}.greeting{padding:20px 0 15px}.hero h1{font-size:clamp(78px,16vw,124px);margin:25px 0 27px}.photo-wrap{max-width:550px;width:100%;margin:auto}.frame{aspect-ratio:1/1}.o1{right:-6px;width:65px;height:65px}.o2{width:52px;height:52px}.memory{padding:48px 0}.memory .heading{display:block}.gallery{gap:12px}.card{min-height:265px}.card-content h3{font-size:19px}}@media(max-width:480px){.brand{letter-spacing:.06em;font-size:12px;gap:8px}.crest{width:44px;height:44px}.date{font-size:11px;letter-spacing:.06em}.gallery{grid-template-columns:1fr}.card{min-height:300px}.message{font-size:17px}.photo-caption{font-size:11px;left:28px}.photo-wrap{padding:20px 10px 22px}.hero-grid{padding-top:24px}.motto{font-size:14px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}.snow{display:none}}
+</style>
+</head>
+<body><div class="topline"></div>
+<div class="snow" aria-hidden="true"></div>
+<section class="hero">
+<div class="lights" aria-hidden="true"></div>
+<div class="wrap">
+<header><div class="brand"><img class="crest" src="crest.jpg" alt="Escudo del FC Barcelona">Navidad Blaugrana</div><div class="date">Diciembre · 2026</div></header>
+<div class="hero-grid">
+<div class="greeting"><div class="eyebrow">Bones festes, culers</div><h1>Feliz <em>Navidad</em></h1><p class="message">Que estas fiestas estén llenas de alegría, amor y momentos inolvidables. Que nunca nos falte la ilusión de celebrar juntos y el orgullo de vestir de azulgrana.</p><p class="motto">Més que un club. Más que una pasión.</p><button class="btn" id="openGift"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9h18v5H3zM5 14h14v8H5zM12 9v13M12 9c-6 0-8-3-5-5s5 5 5 5Zm0 0c6 0 8-3 5-5s-5 5-5 5Z"/></svg>Abre tu regalo</button></div>
+<div class="photo-wrap"><div class="spark s1" aria-hidden="true">✦</div><div class="spark s2" aria-hidden="true">✧</div><div class="ornament o1" aria-hidden="true"></div><div class="frame"><img src="team.jpg" alt="Lamine Yamal, Raphinha y Pedri abrazados durante un partido del Barcelona"><div class="photo-caption">Un mismo escudo, una misma ilusión</div></div><div class="ornament o2" aria-hidden="true"></div><div class="spark s3" aria-hidden="true">✦</div></div>
+</div></div></section>
+<section class="memory"><div class="wrap"><div class="heading"><div><div class="eyebrow">Espíritu navideño</div><h2>La Navidad del Barça</h2></div><p>Porque las mejores celebraciones son las que compartimos, dentro y fuera del campo.</p></div><div class="gallery"><article class="card"><img src="christmas.jpg" alt="Jugadores del Barcelona con suéteres navideños en el amigo invisible de 2023" loading="lazy"><div class="card-content"><span>Navidad en equipo</span><h3>Una familia azulgrana</h3></div></article><article class="card"><img src="lamine.jpg" alt="Lamine Yamal vestido de Santa Claus repartiendo regalos" loading="lazy"><div class="card-content"><span>La magia de compartir</span><h3>Un regalo de ilusión</h3></div></article></div></div></section>
+<footer class="footer"><div class="wrap"><strong>Visca el Barça i bon Nadal!</strong><div>Una felicitación de aficionados, no oficial.</div><div class="credits">Imágenes: <a href="https://www.fcbarcelona.com/en/" target="_blank" rel="noopener">FC Barcelona</a> · <a href="https://www.huffingtonpost.es/deporte/gran-jornada-champions-equipos-espanoles-atletico-fc-barcelona-athletic-paso-octavos-f202601.html" target="_blank" rel="noopener">HuffPost</a> · <a href="https://www.foxsports.com.mx/2024/12/19/lamine-yamal-es-el-nuevo-santa-de-la-masia-reparte-regalos-a-canteranos-del-barcelona/" target="_blank" rel="noopener">Fox Sports</a> · <a href="https://pngimg.com/image/21848" target="_blank" rel="noopener">PNGimg</a></div></div></footer>
+<dialog id="gift" aria-labelledby="giftTitle"><button class="close" aria-label="Cerrar tarjeta" id="closeGift">×</button><img class="crest" src="crest.jpg" alt="Escudo del Barça"><h2 id="giftTitle">¡Bon Nadal!</h2><p>Que el próximo año traiga salud, felicidad, nuevos sueños y muchos goles para celebrar. Que la Navidad ilumine tu hogar con la misma pasión que une a todos los culés.</p><p><strong>¡Feliz Navidad y próspero 2027!<br>Visca el Barça, siempre.</strong></p><button class="btn" id="done">Felices fiestas</button></dialog>
+<script>
+const snow=document.querySelector('.snow');for(let i=0;i<65;i++){const f=document.createElement('span');f.className='flake';f.style.cssText='--x:'+Math.random()*100+'%;--sz:'+(1.5+Math.random()*3)+'px;--dur:'+(9+Math.random()*15)+'s;--delay:-'+Math.random()*20+'s;--op:'+(0.2+Math.random()*.6)+';--drift:'+(-50+Math.random()*100)+'px';snow.append(f)}
+const lights=document.querySelector('.lights');for(let i=0;i<28;i++){let l=document.createElement('i');l.style.setProperty('--drop',(4+15*Math.abs(Math.sin(i*.55)))+'px');l.style.animationDelay=(i*.22)+'s';lights.append(l)}
+const gift=document.querySelector('#gift');document.querySelector('#openGift').addEventListener('click',()=>gift.showModal());for(const id of ['closeGift','done'])document.getElementById(id).addEventListener('click',()=>gift.close());gift.addEventListener('click',e=>{if(e.target===gift){const r=gift.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)gift.close()}});
+</script></body></html>
