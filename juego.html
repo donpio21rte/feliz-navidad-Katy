@@ -5,14 +5,14 @@
 <meta name="theme-color" content="#070b22"><meta name="description" content="Marca tres goles y descubre tu regalo navideño.">
 <title>El reto de Katy · Chivas y Barcelona</title>
 <link rel="icon" href="crest.jpg"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="mix.css">
-<script src="site.js" defer></script><script src="juego.js" defer></script>
+<script src="site.js" defer></script><script src="juego.js?v=2" defer></script>
 </head>
 <body class="game-page">
 <div class="snow" aria-hidden="true"></div>
 <header class="header"><div class="container nav"><a class="brand" href="index.html"><span class="crest-pair"><img src="chivas-crest.png" alt="Escudo de Chivas"><img src="crest.jpg" alt="Escudo del FC Barcelona"></span><span>Navidad <b>de dos escudos</b></span></a><nav aria-label="Navegación"><a href="katy.html">Volver a tu carta</a></nav></div></header>
 <main class="game-wrap container">
 <section class="game-heading">
-  <div><div class="eyebrow"><span class="small-star">✦</span> Un reto especial para Katy</div><h1>¡Marca 3 goles<br><em>y abre tu regalo!</em></h1><p>Elige un lado libre de la portería y dispara. Tienes todos los intentos que necesites.</p></div>
+  <div><div class="eyebrow"><span class="small-star">✦</span> Un reto especial para Katy</div><h1>¡Marca 3 goles<br><em>y abre tu regalo!</em></h1><p>El portero reacciona a tus tiros y aprende tus patrones. Cambia de dirección y espera el momento justo. Tienes intentos ilimitados.</p></div>
   <div class="scoreboard" aria-label="Marcador"><span>GOLES</span><div class="score-number"><strong id="goals">0</strong><span>/ 3</span></div><div class="score-balls" aria-hidden="true"><i></i><i></i><i></i></div><div class="attempts">Intentos: <span id="attempts">0</span></div></div>
 </section>
 <section class="pitch-card" aria-label="Minijuego de penaltis">
@@ -27,7 +27,7 @@
   <div class="field-notice" id="keeperNotice">Portero: centro</div>
 </div>
 <div class="game-controls">
-  <div class="feedback" id="feedback" role="status" aria-live="polite">El portero se mueve. ¡Apunta a un espacio libre!</div>
+  <div class="feedback" id="feedback" role="status" aria-live="polite">Dificultad alta: observa al portero y varía tus tiros.</div>
   <div class="targets" id="targets">
     <button class="direction" data-lane="0" aria-label="Disparar por la izquierda"><span class="key">1</span><span>Izquierda</span></button>
     <button class="direction" data-lane="1" aria-label="Disparar al centro"><span class="key">2</span><span>Centro</span></button>

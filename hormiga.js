@@ -1,7 +1,6 @@
 (() => {
-  const trigger = document.querySelector('#hormigaTrigger');
   const dlg = document.querySelector('#hormigaDialog');
-  if (!trigger || !dlg) return;
+  if (!dlg) return;
   const canvas = document.querySelector('#hormigaCanvas');
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
@@ -45,7 +44,7 @@
   function reset(){cancelAnimationFrame(frame);fans=1;lane=1;row=0;y=30;running=false;prev=0;confetti=false;showScore();status.textContent='Elige un carril: suma aficionados o duplica tu equipo.';start.textContent='Comenzar reto';start.disabled=false;paint();}
   function finish(){running=false;confetti=true;start.disabled=false;start.textContent='Jugar otra vez';status.textContent=fans>=70?'¡Gol de la Hormiga! Llevaste una gran afición al estadio.':'Reúne al menos 70 aficionados para el gol. ¡Puedes intentarlo otra vez!';paint();}
   function tick(now){
-    if(!running || !dlg.open || gamePanel.hidden)return;
+    if(!running || gamePanel.hidden)return;
     if(!prev)prev=now;
     const dt=Math.min(40,now-prev);prev=now;y+=dt*(.145+row*.008);
     if(y+64>=hitY){const n=rounds[row][lane];fans=Math.max(1,n===2?fans*2:fans+n);status.textContent=n===2?'¡Doble de aficionados!':n>0?'¡Se unen '+n+' aficionados!':'El rival te quita '+(-n)+' aficionados.';row++;showScore();y=30;if(row>=rounds.length){finish();return;}}
@@ -53,12 +52,6 @@
   }
   function move(n){lane=Math.max(0,Math.min(2,n));paint();}
   function selectTab(isGame){gamePanel.hidden=!isGame;videoPanel.hidden=isGame;playTab.setAttribute('aria-selected',String(isGame));videoTab.setAttribute('aria-selected',String(!isGame));if(isGame){video.pause();if(!running && !confetti)paint();}else{if(running){running=false;cancelAnimationFrame(frame);start.disabled=false;start.textContent='Reiniciar reto';status.textContent='Reto en pausa. Puedes reiniciarlo.';}}}
-  function open(){clearTimeout(hoverTimer);if(dlg.open)return;allowHover=false;selectTab(true);reset();dlg.showModal();}
-  trigger.addEventListener('click',open);
-  trigger.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&allowHover)hoverTimer=setTimeout(open,650);});
-  trigger.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer);allowHover=true;});
-  dlg.addEventListener('close',()=>{running=false;cancelAnimationFrame(frame);video.pause();allowHover=false;});
-  document.querySelector('#hormigaClose').addEventListener('click',()=>dlg.close());
   playTab.addEventListener('click',()=>selectTab(true));videoTab.addEventListener('click',()=>selectTab(false));
   start.addEventListener('click',()=>{reset();running=true;start.disabled=true;status.textContent='¡Esquiva a los rivales y reúne 70 aficionados!';frame=requestAnimationFrame(tick);});
   document.querySelectorAll('[data-hormiga-lane]').forEach(b=>b.addEventListener('click',()=>move(Number(b.dataset.hormigaLane))));
@@ -66,5 +59,6 @@
   canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag(e);});
   canvas.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'&&canvas.hasPointerCapture(e.pointerId))drag(e);});
   dlg.addEventListener('keydown',e=>{if(gamePanel.hidden)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(lane+(e.key==='ArrowLeft'?-1:1));}});
+  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(frame);video.pause();});
   reset();
 })();
