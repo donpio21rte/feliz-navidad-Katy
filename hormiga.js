@@ -4,13 +4,15 @@
   const canvas = document.querySelector('#hormigaCanvas');
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
-  const gamePanel = document.querySelector('#hormigaGamePanel'), videoPanel = document.querySelector('#hormigaVideoPanel');
-  const video = document.querySelector('#hormigaVideo');
-  const playTab = document.querySelector('#hormigaGameTab'), videoTab = document.querySelector('#hormigaVideoTab');
+  const gamePanel = document.querySelector('#hormigaGamePanel');
+  const hitsText = document.querySelector('#hormigaHits');
   const start = document.querySelector('#hormigaStart'), score = document.querySelector('#hormigaFans'), progress = document.querySelector('#hormigaProgress'), status = document.querySelector('#hormigaStatus');
   const rounds = [[2,5,1],[8,2,-3],[2,-4,12],[-5,2,6],[15,1,2],[2,10,-7],[4,-10,2],[2,16,-6]];
-  let fans=1, lane=1, row=0, y=30, running=false, prev=0, frame=0, hoverTimer=0, allowHover=true, confetti=false, lastMessage='';
+  let fans=1, lane=1, row=0, y=30, running=false, prev=0, frame=0, confetti=false;
+  let balls=[], particles=[], shotClock=0, hits=0, health=[], destroyed=[];
   const lanes=[56,180,304], hitY=430;
+  function setupRound(){health=rounds[row]?.map(n=>n<0?Math.min(6,2+Math.floor(Math.abs(n)/3)):0)||[];destroyed=[false,false,false];}
+  function football(x,y,r=8){ctx.save();ctx.translate(x,y);ctx.shadowColor='#fff9';ctx.shadowBlur=7;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#202234';ctx.beginPath();for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;const px=Math.cos(a)*r*.48,py=Math.sin(a)*r*.48;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill();for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ctx.beginPath();ctx.arc(Math.cos(a)*r*.86,Math.sin(a)*r*.86,r*.16,0,Math.PI*2);ctx.fill()}ctx.restore();}
   function label(n){return n===2?'×2':n>0?'+'+n:n.toString();}
   function paint(){
     ctx.clearRect(0,0,W,H);
@@ -22,10 +24,11 @@
     ctx.fillStyle='#f7edcd';ctx.font='900 14px Arial';ctx.textAlign='center';ctx.fillText('CHIVAS · RETO DE AFICIÓN',W/2,20);
     if(row<rounds.length){
       rounds[row].forEach((n,i)=>{
+        if(destroyed[i]){ctx.fillStyle='#e9d8a9';ctx.font='bold 15px Arial';ctx.fillText('¡LIBRE! +5',lanes[i],y+35);return;}
         let x=lanes[i]-49;ctx.fillStyle=n<0?'#aa2345':n===2?'#e4b14d':'#286dca';ctx.fillRect(x,y,98,64);
         ctx.strokeStyle=n<0?'#ff8ca1':'#fff1c7';ctx.lineWidth=2;ctx.strokeRect(x,y,98,64);
         ctx.fillStyle='#fff';ctx.font='900 25px Arial';ctx.fillText(label(n),lanes[i],y+31);
-        ctx.font='bold 12px Arial';ctx.fillText(n<0?'RIVAL':n===2?'DOBLE':'AFICIÓN',lanes[i],y+49);
+        ctx.font='bold 12px Arial';ctx.fillText(n<0?'RIVAL · '+health[i]+' impactos':n===2?'DOBLE':'AFICIÓN',lanes[i],y+49);
       });
     }
     // The fan group is represented by simple original shirt tokens.
@@ -38,27 +41,40 @@
     ctx.fillStyle='#f8d6b0';ctx.beginPath();ctx.arc(cx,hitY-13,10,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fff';ctx.fillRect(cx-12,hitY-3,24,25);ctx.fillStyle='#cc183c';for(let i=0;i<3;i++)ctx.fillRect(cx-11+i*9,hitY-3,5,25);
     ctx.fillStyle='#15264d';ctx.fillRect(cx-10,hitY+22,20,6);ctx.fillStyle='#f9e2a6';ctx.font='bold 13px Arial';ctx.fillText('HORMIGA',cx,hitY-28);
+    // Real moving projectiles, impact flashes, and a ball at the striker's feet.
+    balls.forEach(b=>{ctx.strokeStyle='#ffffff55';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y+4);ctx.lineTo(b.x,b.y+26);ctx.stroke();football(b.x,b.y,8);});
+    particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/300);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5);});ctx.globalAlpha=1;
+    football(cx+17,hitY+16,7);
     if(confetti){for(let i=0;i<55;i++){ctx.fillStyle=['#fff','#edcc75','#e93447'][i%3];ctx.fillRect((i*83)%W,(i*31)%H,5,11)}ctx.fillStyle='#111a2de5';ctx.fillRect(15,180,W-30,125);ctx.fillStyle='#ffe3a0';ctx.font='bold 35px Arial';ctx.fillText(fans>=70?'¡GOOOOL!':'¡Buen intento!',W/2,230);ctx.font='bold 18px Arial';ctx.fillText(fans+' aficionados',W/2,265)}
   }
-  function showScore(){score.textContent=fans;progress.textContent=Math.min(row,rounds.length)+' / '+rounds.length;}
-  function reset(){cancelAnimationFrame(frame);fans=1;lane=1;row=0;y=30;running=false;prev=0;confetti=false;showScore();status.textContent='Elige un carril: suma aficionados o duplica tu equipo.';start.textContent='Comenzar reto';start.disabled=false;paint();}
-  function finish(){running=false;confetti=true;start.disabled=false;start.textContent='Jugar otra vez';status.textContent=fans>=70?'¡Gol de la Hormiga! Llevaste una gran afición al estadio.':'Reúne al menos 70 aficionados para el gol. ¡Puedes intentarlo otra vez!';paint();}
+  function showScore(){score.textContent=fans;progress.textContent=Math.min(row,rounds.length)+' / '+rounds.length;hitsText.textContent=hits;}
+  function reset(){cancelAnimationFrame(frame);fans=1;lane=1;row=0;y=30;running=false;prev=0;confetti=false;balls=[];particles=[];shotClock=0;hits=0;setupRound();showScore();status.textContent='Elige un carril. La Hormiga dispara automáticamente.';start.textContent='Comenzar reto';start.disabled=false;paint();}
+  function finish(){running=false;balls=[];particles=[];confetti=true;start.disabled=false;start.textContent='Jugar otra vez';status.textContent=fans>=70?'¡Gol de la Hormiga! Llevaste una gran afición al estadio.':'Reúne al menos 70 aficionados para el gol. ¡Puedes intentarlo otra vez!';paint();}
   function tick(now){
     if(!running || gamePanel.hidden)return;
     if(!prev)prev=now;
     const dt=Math.min(40,now-prev);prev=now;y+=dt*(.145+row*.008);
-    if(y+64>=hitY){const n=rounds[row][lane];fans=Math.max(1,n===2?fans*2:fans+n);status.textContent=n===2?'¡Doble de aficionados!':n>0?'¡Se unen '+n+' aficionados!':'El rival te quita '+(-n)+' aficionados.';row++;showScore();y=30;if(row>=rounds.length){finish();return;}}
+    shotClock+=dt;
+    if(shotClock>=245){shotClock-=245;balls.push({x:lanes[lane],y:hitY-18,lane,round:row});}
+    for(let k=balls.length-1;k>=0;k--){
+      const b=balls[k];const oldY=b.y;b.y-=dt*.52;
+      if(b.round===row && health[b.lane]>0 && oldY>=y && b.y<=y+64){
+        health[b.lane]--;balls.splice(k,1);
+        for(let n=0;n<9;n++)particles.push({x:b.x,y:y+50,vx:(Math.random()-.5)*.23,vy:(Math.random()-.5)*.23,life:300,color:n%2?'#ffe7a0':'#fff'});
+        if(health[b.lane]===0){destroyed[b.lane]=true;hits++;showScore();status.textContent='¡Barrera rival destruida!';}
+      }else if(b.y<-15)balls.splice(k,1);
+    }
+    particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);
+    if(y+64>=hitY){const opened=destroyed[lane], n=opened?5:rounds[row][lane];fans=Math.max(1,n===2?fans*2:fans+n);status.textContent=opened?'¡Rival vencido! +5 aficionados.':n===2?'¡Doble de aficionados!':n>0?'¡Se unen '+n+' aficionados!':'El rival te quita '+(-n)+' aficionados.';row++;showScore();y=30;balls=[];if(row>=rounds.length){finish();return;}setupRound();}
     paint();frame=requestAnimationFrame(tick);
   }
   function move(n){lane=Math.max(0,Math.min(2,n));paint();}
-  function selectTab(isGame){gamePanel.hidden=!isGame;videoPanel.hidden=isGame;playTab.setAttribute('aria-selected',String(isGame));videoTab.setAttribute('aria-selected',String(!isGame));if(isGame){video.pause();if(!running && !confetti)paint();}else{if(running){running=false;cancelAnimationFrame(frame);start.disabled=false;start.textContent='Reiniciar reto';status.textContent='Reto en pausa. Puedes reiniciarlo.';}}}
-  playTab.addEventListener('click',()=>selectTab(true));videoTab.addEventListener('click',()=>selectTab(false));
-  start.addEventListener('click',()=>{reset();running=true;start.disabled=true;status.textContent='¡Esquiva a los rivales y reúne 70 aficionados!';frame=requestAnimationFrame(tick);});
+  start.addEventListener('click',()=>{reset();running=true;start.disabled=true;status.textContent='¡Apunta a las barreras y reúne 70 aficionados!';frame=requestAnimationFrame(tick);});
   document.querySelectorAll('[data-hormiga-lane]').forEach(b=>b.addEventListener('click',()=>move(Number(b.dataset.hormigaLane))));
   function drag(e){const rect=canvas.getBoundingClientRect();move(Math.max(0,Math.min(2,Math.floor((e.clientX-rect.left)/rect.width*3))))}
   canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag(e);});
   canvas.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'&&canvas.hasPointerCapture(e.pointerId))drag(e);});
   dlg.addEventListener('keydown',e=>{if(gamePanel.hidden)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(lane+(e.key==='ArrowLeft'?-1:1));}});
-  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(frame);video.pause();});
+  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(frame);});
   reset();
 })();
