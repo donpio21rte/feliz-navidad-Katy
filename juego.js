@@ -17,10 +17,10 @@ function predictLane(exclude=-1){
 function moveKeeper(){if(locked||goals>=3)return;setKeeper(predictLane(keeperLane))}
 function scheduleKeeper(){clearTimeout(timer);if(goals>=3)return;timer=setTimeout(()=>{moveKeeper();scheduleKeeper()},Math.max(450,850-goals*100)+Math.random()*400)}
 function toggleButtons(disabled){targetButtons.forEach(button=>button.disabled=disabled)}
-function openReward(){document.querySelector('#qr').src='regalo-qr.png';if(!reward.open)reward.showModal()}
-function finish(){clearTimeout(timer);feedback.textContent='¡Tres goles! Tu regalo está desbloqueado.';notice.textContent='¡Reto superado!';showReward.hidden=false;openReward()}
+function openReward(){if(window.KatyMission?.won()&&!reward.open)reward.showModal()}
+function finish(){if(!window.KatyMission?.ready())return;window.KatyMission.complete("lamine");clearTimeout(timer);feedback.textContent='¡Tres goles! Tu regalo está desbloqueado.';notice.textContent='¡Reto superado!';showReward.hidden=false;openReward()}
 function shoot(lane){
- if(locked||goals>=3||!Number.isInteger(lane)||lane<0||lane>2)return;
+ if(!window.KatyMission?.ready()||locked||goals>=3||!Number.isInteger(lane)||lane<0||lane>2)return;
  locked=true;clearTimeout(timer);toggleButtons(true);attempts++;attemptsText.textContent=attempts;
  const initialLane=keeperLane, distance=Math.abs(lane-initialLane);
  const repeats=shotHistory.slice(-4).filter(x=>x===lane).length;
@@ -45,4 +45,4 @@ targetButtons.forEach(button=>button.addEventListener('click',()=>shoot(Number(b
 document.addEventListener('keydown',e=>{if(reward.open||e.repeat)return;const lane={'1':0,'2':1,'3':2}[e.key];if(lane!==undefined){e.preventDefault();shoot(lane)}});
 showReward.addEventListener('click',openReward);document.querySelector('#closeReward').addEventListener('click',()=>reward.close());
 reward.addEventListener('click',e=>{if(e.target===reward){const r=reward.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)reward.close()}});
-setKeeper(1);scheduleKeeper();
+if(window.KatyMission?.ready()){setKeeper(1);if(window.KatyMission.won()){goals=3;goalText.textContent=3;document.querySelectorAll(".score-balls i").forEach(i=>i.classList.add("scored"));toggleButtons(true);feedback.textContent="¡Misión cumplida! Tu carta está disponible.";notice.textContent="¡Reto superado!";showReward.hidden=false;}else scheduleKeeper();}else toggleButtons(true);

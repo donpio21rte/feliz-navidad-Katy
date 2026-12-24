@@ -106,7 +106,7 @@
     for(const e of enemies.filter(e=>e.y+23>=hitY)){if(e.lane===lane){const impact=Math.max(3+Math.floor(row/2),Math.ceil(fans*Math.min(.30,.04+row*.003)))*(e.boss?2:1);const loss=Math.min(fans,impact);fans=clampFans(fans-loss);burst(lanes[lane],hitY,'#ff4b5b');showScore();status.textContent=loss?'¡Un rival te alcanzó! −'+loss+' aficionados.':'¡Un rival te alcanzó! Mantente en movimiento.';} }
     enemies=enemies.filter(e=>e.y+23<hitY);if(fans<=0){finish();return;}
     particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);
-    if(y+64>=hitY){const opened=destroyed[lane], n=opened?5:gates[lane];fans=clampFans(n===2?fans*2:fans+n);status.textContent=opened?'¡Rival vencido! +5 aficionados.':n===2?'¡Doble de aficionados!':n>0?'¡Se unen '+n+' aficionados!':'El rival te quita '+(-n)+' aficionados.';if(fans<=0){finish();return;}row++;if(row>best){best=row;try{localStorage.setItem('hormiga-best',String(best))}catch{}}showScore();y=30;balls=[];setupRound();}
+    if(y+64>=hitY){const opened=destroyed[lane], n=opened?5:gates[lane];fans=clampFans(n===2?fans*2:fans+n);status.textContent=opened?'¡Rival vencido! +5 aficionados.':n===2?'¡Doble de aficionados!':n>0?'¡Se unen '+n+' aficionados!':'El rival te quita '+(-n)+' aficionados.';if(fans<=0){finish();return;}row++;if(row===window.KatyMission?.HORMIGA_LEVELS){window.KatyMission.complete("hormiga");status.textContent="¡Misión superada! Puedes continuar en modo infinito o volver a la misión.";}if(row>best){best=row;try{localStorage.setItem('hormiga-best',String(best))}catch{}}showScore();y=30;balls=[];setupRound();}
     paint();frame=requestAnimationFrame(tick);
   }
   function move(n){lane=Math.max(0,Math.min(2,n));paint();}

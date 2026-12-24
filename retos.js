@@ -6,7 +6,7 @@
    pedri:{name:'Pedri',title:'La visión de Pedri',image:'pedri.png',team:'FC Barcelona',kind:'memory',description:'Memoriza la secuencia de pases y repítela. Completa cuatro secuencias de dificultad creciente.',how:'Observa los pases iluminados y después toca los mismos compañeros en orden.'},
    raphinha:{name:'Raphinha',title:'El cañón de Raphinha',image:'raphinha.png',team:'FC Barcelona',kind:'precision',description:'Detén el indicador en la zona verde para ajustar el tiro. Marca al menos tres goles en cinco intentos.',how:'Pulsa Disparar cuando la barra blanca atraviese la zona verde; también funciona con espacio.'}
  };
- const key=new URLSearchParams(location.search).get('jugador'), g=games[key]||games.alvarado;
+ const requested=new URLSearchParams(location.search).get('jugador'),key=Object.hasOwn(games,requested)?requested:'alvarado',g=games[key];
  const $=s=>document.querySelector(s), field=$('#arcadeField'), controls=$('#arcadeControls'), start=$('#arcadeStart'), status=$('#arcadeStatus'), points=$('#arcadePoints'), round=$('#arcadeRound'), pointsLabel=$('#pointsLabel'), roundLabel=$('#roundLabel');
  $('#arcadeTitle').textContent=g.title;$('#arcadeName').textContent=g.name+' · '+g.team;$('#arcadePortrait').src=g.image;$('#arcadePortrait').alt=g.name;$('#arcadeDescription').textContent=g.description;$('#arcadeHow').textContent=g.how;document.title=g.title+' · Feliz Navidad, Katy';if(g.team==='FC Barcelona')document.body.classList.add('barca');
  let active=false, timers=[], raf=0, score=0, stage=0, generation=0, handler=()=>{}, goal=0;
@@ -14,7 +14,7 @@
  function later(fn,ms){const gen=generation;let id=setTimeout(()=>{if(gen===generation)fn()},ms);timers.push(id);return id}
  function clear(){generation++;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);active=false;field.classList.remove('win');}
  function update(text){points.textContent=score;round.textContent=text}
- function end(won,txt){clear();field.classList.toggle('win',won);say(txt);start.disabled=false;start.textContent='Jugar otra vez';}
+ function end(won,txt){clear();field.classList.toggle('win',won);if(won){window.KatyMission?.complete(Object.hasOwn(games,key)?key:"alvarado");txt+=" · ✓ Misión completada. Puedes volver a la misión.";}say(txt);start.disabled=false;start.textContent='Jugar otra vez';}
  function buttons(names,fn){controls.innerHTML='';names.forEach((n,i)=>{let b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>fn(i));controls.appendChild(b)})}
  function lanes(fn){buttons(['← Izquierda','↑ Centro','Derecha →'],fn);handler=e=>{const k={'ArrowLeft':0,'ArrowUp':1,'ArrowRight':2,'1':0,'2':1,'3':2}[e.key];if(k!==undefined){e.preventDefault();fn(k)}};}
  const pos=[16.66,50,83.33],rand=n=>Math.floor(Math.random()*n);

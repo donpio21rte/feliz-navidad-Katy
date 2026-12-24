@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head>
+<head><link rel="stylesheet" href="mision.css?v=1"><script src="mision.js?v=1" defer></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090e25">
 <meta name="description" content="Una carta navideña para Katy, hecha como regalo de intercambio.">
@@ -11,7 +11,7 @@
 <div class="snow" aria-hidden="true"></div>
 <header class="header"><div class="container nav"><a class="brand" href="index.html"><span class="crest-pair"><img src="chivas-crest.png" alt="Escudo de Chivas"><img src="crest.jpg" alt="Escudo del FC Barcelona"></span><span>Navidad <b>de dos escudos</b></span></a><nav aria-label="Navegación"><a href="index.html#lamine">Volver a Navidad</a></nav></div></header>
 <main class="dedication">
-<div class="container letter-grid">
+<section id="missionLetterLocked" class="mission-lock container"><h1>🔒 Tu carta está reservada</h1><p>Completa la misión navideña y vence a Lamine para leerla.</p><div class="mission-board" data-mission-board></div></section><div id="missionLetter" hidden></div><template id="missionLetterTemplate"><div class="container letter-grid">
 <div class="letter-visual">
   <div class="portrait-halo"></div><span class="portrait-ten" aria-hidden="true">10</span><div class="star letter-star-a">✦</div><div class="star letter-star-b">✧</div>
   <img src="lamine-portrait.png" alt="Lamine Yamal con la camiseta del FC Barcelona">
@@ -29,9 +29,9 @@
 </div>
 <div class="letter-signature"><span>Con cariño,</span><b>De tu intercambio navideño</b></div>
 <p class="disclaimer">Regalo de intercambio de Navidad · No oficial.</p>
-<div class="letter-actions"><a class="button primary" href="juego.html">Juega para recibir tu regalo <span aria-hidden="true">✦</span></a><a class="button letter-back" href="index.html">Volver a Navidad</a></div>
+<div class="mission-qr"><strong>Un detalle extra para ti</strong><img src="regalo-qr.png" alt="Código QR de tu regalo" width="200" height="200"><a href="regalo-qr.png" download="Regalo-navideno-Katy.png">Guardar código QR</a></div><div class="letter-actions"><a class="button letter-back" href="index.html">Volver a Navidad</a></div>
 </article>
-</div>
+</div></template>
 </main>
 <footer><div class="container footer"><span class="crest-pair"><img src="chivas-crest.png" alt="" class="footer-crest"><img src="crest.jpg" alt="" class="footer-crest"></span><div><strong>Bon Nadal, Katy.</strong><p>Una felicitación de aficionados, no oficial.</p><small>Fotografía: <a href="https://www.fcbarcelona.com/en/futbol/primer-equip/jugadors/129404/lamine-yamal-nasraoui-ebana" target="_blank" rel="noopener">FC Barcelona</a></small></div></div></footer>
 </body></html>
