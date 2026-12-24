@@ -5,13 +5,32 @@
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   const gamePanel = document.querySelector('#hormigaGamePanel');
-  const hitsText = document.querySelector('#hormigaHits');
+  const hitsText = document.querySelector('#hormigaHits'), rateText=document.querySelector('#hormigaRate');
   const start = document.querySelector('#hormigaStart'), score = document.querySelector('#hormigaFans'), progress = document.querySelector('#hormigaProgress'), status = document.querySelector('#hormigaStatus');
   const rounds = [[2,5,1],[8,2,-3],[2,-4,12],[-5,2,6],[15,1,2],[2,10,-7],[4,-10,2],[2,16,-6]];
   let fans=1, lane=1, row=0, y=30, running=false, prev=0, frame=0, confetti=false;
-  let balls=[], particles=[], shotClock=0, hits=0, health=[], destroyed=[];
+  let balls=[], particles=[], enemies=[], shotClock=0, hits=0, health=[], destroyed=[];
   const lanes=[56,180,304], hitY=430;
-  function setupRound(){health=rounds[row]?.map(n=>n<0?Math.min(6,2+Math.floor(Math.abs(n)/3)):0)||[];destroyed=[false,false,false];}
+  function interval(){return Math.max(70,250/(1+fans/20));}
+  function projectileSpeed(){return .53+Math.min(.4,fans*.0035);}
+  function setupRound(){
+    health=rounds[row]?.map(n=>n<0?Math.min(6,2+Math.floor(Math.abs(n)/3)):0)||[];destroyed=[false,false,false];
+    const count=Math.min(3,1+Math.floor(row/3));
+    const order=[0,1,2];for(let i=2;i>0;i--){let k=Math.floor(Math.random()*(i+1));[order[i],order[k]]=[order[k],order[i]];}
+    enemies=Array.from({length:count},(_,i)=>{const hp=1+Math.floor(row/3)+(i===2?1:0);return {lane:order[i],y:132-i*33,hp,maxHp:hp,speed:.18+row*.008+i*.012,flash:0};});
+  }
+  function burst(x,y,color='#ffe7a0'){for(let k=0;k<10;k++)particles.push({x,y,vx:(Math.random()-.5)*.30,vy:(Math.random()-.5)*.30,life:300,color:k%2?'#fff':color});}
+  function drawEnemy(e){
+    const x=lanes[e.lane], y=e.y;
+    ctx.save();ctx.translate(x,y);
+    ctx.fillStyle='#101625a0';ctx.beginPath();ctx.ellipse(0,25,19,6,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=e.flash>0?'#ffe9b0':'#dca67d';ctx.beginPath();ctx.arc(0,-16,10,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#2a1d33';ctx.fillRect(-8,-25,16,6);
+    ctx.fillStyle=e.flash>0?'#f9d462':'#29356b';ctx.fillRect(-13,-6,26,24);ctx.fillStyle='#f2c35c';ctx.fillRect(-13,-4,26,5);
+    ctx.fillStyle='#e1e6f2';ctx.fillRect(-9,18,7,12);ctx.fillRect(2,18,7,12);ctx.fillStyle='#172038';ctx.fillRect(-11,27,10,4);ctx.fillRect(1,27,10,4);
+    ctx.fillStyle='#10152c';ctx.fillRect(-18,-38,36,5);ctx.fillStyle='#fb5775';ctx.fillRect(-18,-38,36*e.hp/e.maxHp,5);
+    ctx.restore();
+  }
   function football(x,y,r=8){ctx.save();ctx.translate(x,y);ctx.shadowColor='#fff9';ctx.shadowBlur=7;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#202234';ctx.beginPath();for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;const px=Math.cos(a)*r*.48,py=Math.sin(a)*r*.48;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill();for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ctx.beginPath();ctx.arc(Math.cos(a)*r*.86,Math.sin(a)*r*.86,r*.16,0,Math.PI*2);ctx.fill()}ctx.restore();}
   function label(n){return n===2?'×2':n>0?'+'+n:n.toString();}
   function paint(){
@@ -31,6 +50,7 @@
         ctx.font='bold 12px Arial';ctx.fillText(n<0?'RIVAL · '+health[i]+' impactos':n===2?'DOBLE':'AFICIÓN',lanes[i],y+49);
       });
     }
+    enemies.forEach(drawEnemy);
     // The fan group is represented by simple original shirt tokens.
     const shown=Math.min(26,fans), cx=lanes[lane];
     for(let i=0;i<shown;i++){
@@ -47,29 +67,39 @@
     football(cx+17,hitY+16,7);
     if(confetti){for(let i=0;i<55;i++){ctx.fillStyle=['#fff','#edcc75','#e93447'][i%3];ctx.fillRect((i*83)%W,(i*31)%H,5,11)}ctx.fillStyle='#111a2de5';ctx.fillRect(15,180,W-30,125);ctx.fillStyle='#ffe3a0';ctx.font='bold 35px Arial';ctx.fillText(fans>=70?'¡GOOOOL!':'¡Buen intento!',W/2,230);ctx.font='bold 18px Arial';ctx.fillText(fans+' aficionados',W/2,265)}
   }
-  function showScore(){score.textContent=fans;progress.textContent=Math.min(row,rounds.length)+' / '+rounds.length;hitsText.textContent=hits;}
-  function reset(){cancelAnimationFrame(frame);fans=1;lane=1;row=0;y=30;running=false;prev=0;confetti=false;balls=[];particles=[];shotClock=0;hits=0;setupRound();showScore();status.textContent='Elige un carril. La Hormiga dispara automáticamente.';start.textContent='Comenzar reto';start.disabled=false;paint();}
-  function finish(){running=false;balls=[];particles=[];confetti=true;start.disabled=false;start.textContent='Jugar otra vez';status.textContent=fans>=70?'¡Gol de la Hormiga! Llevaste una gran afición al estadio.':'Reúne al menos 70 aficionados para el gol. ¡Puedes intentarlo otra vez!';paint();}
+  function showScore(){score.textContent=fans;progress.textContent=Math.min(row,rounds.length)+' / '+rounds.length;hitsText.textContent=hits;rateText.textContent=(1000/interval()).toFixed(1)+'/s';}
+  function reset(){cancelAnimationFrame(frame);fans=1;lane=1;row=0;y=30;running=false;prev=0;confetti=false;balls=[];particles=[];enemies=[];shotClock=0;hits=0;setupRound();showScore();status.textContent='Elige un carril, derrota rivales y aumenta tu cadencia.';start.textContent='Comenzar reto';start.disabled=false;paint();}
+  function finish(){running=false;balls=[];particles=[];enemies=[];confetti=true;start.disabled=false;start.textContent='Jugar otra vez';status.textContent=fans>=70?'¡Gol de la Hormiga! Llevaste una gran afición al estadio.':'Reúne al menos 70 aficionados para el gol. ¡Puedes intentarlo otra vez!';paint();}
   function tick(now){
     if(!running || gamePanel.hidden)return;
     if(!prev)prev=now;
     const dt=Math.min(40,now-prev);prev=now;y+=dt*(.145+row*.008);
     shotClock+=dt;
-    if(shotClock>=245){shotClock-=245;balls.push({x:lanes[lane],y:hitY-18,lane,round:row});}
+    while(shotClock>=interval()){shotClock-=interval();balls.push({x:lanes[lane],y:hitY-18,lane,round:row,speed:projectileSpeed()});}
+    for(const e of enemies){e.y+=dt*e.speed;e.flash=Math.max(0,e.flash-dt);}
     for(let k=balls.length-1;k>=0;k--){
-      const b=balls[k];const oldY=b.y;b.y-=dt*.52;
+      const b=balls[k];const oldY=b.y;b.y-=dt*b.speed;
+      // Hit the nearest approaching opponent first, before reaching a barrier.
+      const rival=enemies.filter(e=>e.lane===b.lane&&oldY>=e.y-20&&b.y<=e.y+27).sort((a,b)=>b.y-a.y)[0];
+      if(rival){
+        rival.hp--;rival.flash=100;balls.splice(k,1);burst(b.x,rival.y,'#ff768a');
+        if(rival.hp<=0){enemies=enemies.filter(e=>e!==rival);hits++;fans+=2;showScore();status.textContent='¡Rival superado! +2 aficionados.';}
+        continue;
+      }
       if(b.round===row && health[b.lane]>0 && oldY>=y && b.y<=y+64){
         health[b.lane]--;balls.splice(k,1);
         for(let n=0;n<9;n++)particles.push({x:b.x,y:y+50,vx:(Math.random()-.5)*.23,vy:(Math.random()-.5)*.23,life:300,color:n%2?'#ffe7a0':'#fff'});
         if(health[b.lane]===0){destroyed[b.lane]=true;hits++;showScore();status.textContent='¡Barrera rival destruida!';}
       }else if(b.y<-15)balls.splice(k,1);
     }
+    for(const e of enemies.filter(e=>e.y+23>=hitY)){if(e.lane===lane){const loss=Math.min(fans-1,3+Math.floor(row/2));fans-=loss;burst(lanes[lane],hitY,'#ff4b5b');showScore();status.textContent=loss?'¡Un rival te alcanzó! −'+loss+' aficionados.':'¡Un rival te alcanzó! Mantente en movimiento.';} }
+    enemies=enemies.filter(e=>e.y+23<hitY);
     particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);
     if(y+64>=hitY){const opened=destroyed[lane], n=opened?5:rounds[row][lane];fans=Math.max(1,n===2?fans*2:fans+n);status.textContent=opened?'¡Rival vencido! +5 aficionados.':n===2?'¡Doble de aficionados!':n>0?'¡Se unen '+n+' aficionados!':'El rival te quita '+(-n)+' aficionados.';row++;showScore();y=30;balls=[];if(row>=rounds.length){finish();return;}setupRound();}
     paint();frame=requestAnimationFrame(tick);
   }
   function move(n){lane=Math.max(0,Math.min(2,n));paint();}
-  start.addEventListener('click',()=>{reset();running=true;start.disabled=true;status.textContent='¡Apunta a las barreras y reúne 70 aficionados!';frame=requestAnimationFrame(tick);});
+  start.addEventListener('click',()=>{reset();running=true;start.disabled=true;status.textContent='¡Apunta a los rivales! Más aficionados = más disparos.';frame=requestAnimationFrame(tick);});
   document.querySelectorAll('[data-hormiga-lane]').forEach(b=>b.addEventListener('click',()=>move(Number(b.dataset.hormigaLane))));
   function drag(e){const rect=canvas.getBoundingClientRect();move(Math.max(0,Math.min(2,Math.floor((e.clientX-rect.left)/rect.width*3))))}
   canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag(e);});
